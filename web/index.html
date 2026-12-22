@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>net-smtp-server — RFC 5321 ESMTP Playground | @jmjlabs</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <div class="eyebrow">@jmjlabs // Category 3 — Networking &amp; Protocols</div>
+      <h1>net-smtp-server</h1>
+      <p class="subtitle">RFC 5321 ESMTP state machine, AUTH PLAIN verifier, open-relay domain filter, SIZE enforcement, and dot-unstuffing spool compiled from Go 1.27 to WebAssembly.</p>
+    </div>
+    <div id="wasmStatus" class="runtime-badge">Booting Go 1.27 WASM...</div>
+  </header>
+
+  <main class="grid-layout">
+    <section class="panel">
+      <div class="panel-title">
+        <span>ESMTP Client Session Script</span>
+        <span>RFC 5321 / 4954</span>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" data-preset="deliver">Deliver + Dot-Unstuff</button>
+        <button type="button" data-preset="auth-ok">AUTH PLAIN (235)</button>
+        <button type="button" data-preset="relay550">Open Relay Block (550)</button>
+        <button type="button" data-preset="seq503">Sequence Error (503)</button>
+        <button type="button" data-preset="size552">SIZE Limit (552)</button>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="allowedDomain">Local Relay Domain</label>
+          <input id="allowedDomain" type="text" value="jmjlabs.local" />
+        </div>
+        <div class="field-group">
+          <label for="maxSize">MaxMessageSize (Bytes)</label>
+          <input id="maxSize" type="number" min="32" value="4096" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="reqAuth">AUTH Policy (User: mailer / Pass: smtp2026)</label>
+        <select id="reqAuth">
+          <option value="false" selected>Optional AUTH (Enforce Local Domain Relay)</option>
+          <option value="true">Mandatory AUTH PLAIN (530 Without Login)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="transcript">SMTP Commands (One line per wire command)</label>
+        <textarea id="transcript" style="min-height: 185px;">EHLO workstation.local
+MAIL FROM:&lt;architect@jinto.dev&gt;
+RCPT TO:&lt;ops@jmjlabs.local&gt;
+DATA
+Subject: Systems Check
+From: architect@jinto.dev
+To: ops@jmjlabs.local
+
+Hello from net-smtp-server WASM!
+..Leading dot preserved per RFC 5321
+.
+QUIT</textarea>
+      </div>
+
+      <div class="preset-bar">
+        <button id="runBtn" type="button" class="btn-primary">Run Session Over net.Pipe()</button>
+        <button id="clearBtn" type="button">Clear Retained Inbox</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Wire Transcript &amp; Accepted Spool</span>
+        <span id="inboxCount">Inbox: 0</span>
+      </div>
+
+      <div id="terminalOut" class="terminal-box">Waiting for Go WebAssembly runtime...</div>
+
+      <table class="status-table">
+        <thead>
+          <tr>
+            <th>Queue ID</th>
+            <th>Envelope From</th>
+            <th>Recipients</th>
+            <th>Bytes</th>
+          </tr>
+        </thead>
+        <tbody id="inboxBody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Jinto Josan — Independent Solution Architect &amp; Systems Engineer</span>
+    <span><a href="https://github.com/jmjlabs/net-smtp-server">github.com/jmjlabs/net-smtp-server</a> &middot; <a href="https://jinto-josan.github.io">jinto-josan.github.io</a></span>
+  </footer>
+
+  <script src="./wasm_exec.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

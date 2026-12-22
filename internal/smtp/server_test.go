@@ -86,7 +86,8 @@ func TestStandardLibSMTPAuthStartTLSAndDotUnstuffing(t *testing.T) {
 	if err := c.StartTLS(&tls.Config{ServerName: "localhost", InsecureSkipVerify: true}); err != nil {
 		t.Fatalf("StartTLS: %v", err)
 	}
-	auth := smtp.PlainAuth("", "mailer", "s3cr3t!", "localhost")
+	host, _, _ := net.SplitHostPort(srv.Addr())
+	auth := smtp.PlainAuth("", "mailer", "s3cr3t!", host)
 	if err := c.Auth(auth); err != nil {
 		t.Fatalf("Auth: %v", err)
 	}
